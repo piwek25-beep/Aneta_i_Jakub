@@ -154,3 +154,231 @@
                 <button class="btn" onclick="unlockSurprise()">Podejrzyj teraz (tryb testowy)</button>
             </div>
             <div id="surprise-unlocked-box" class="surprise-unlocked">
+            <div id="surprise-unlocked-box" class="surprise-unlocked">
+                <h3 style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;" id="surprise-title"></h3>
+                <p style="font-size: 1.05rem;" id="surprise-message"></p>
+            </div>
+        </section>
+    </div>
+
+    <div class="music-player">
+        <button class="play-btn" id="play-pause-btn">▶</button>
+        <div class="music-info">
+            <div class="music-title" id="track-title">Nasza Piosenka</div>
+            <div class="music-artist" id="track-artist">Kliknij dwukrotnie zdjęcie lub ▶</div>
+        </div>
+        <audio id="audio-player" loop></audio>
+    </div>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+        <img id="lightbox-img" src="" alt="Powiększone zdjęcie">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // PANEL KONFIGURACJI - TUTAJ ZMIENIASZ WSZYSTKIE DANE STRONY
+        // =====================================================================
+        const CONFIG = {
+            imie1: "Ania",
+            imie2: "Kuba",
+            podtytul: "Nasza wspólna historia",
+
+            // Data kolejnego spotkania (Format: RRRR-MM-DDTHH:MM:SS)
+            dataKolejnegoSpotkania: "2026-12-24T18:00:00",
+            opisSpotkania: "Już nie mogę się doczekać naszego wspólnego wieczoru ♥",
+
+            // Data początku związku (Format: RRRR-MM-DD)
+            dataPoczatkuZwiazku: "2024-05-14",
+
+            // Galeria zdjęć i przypisane piosenki
+            zdjecia: [
+                {
+                    url: "https://unsplash.com",
+                    opis: "Nasz pierwszy wspólny zachód słońca",
+                    tytulPiosenki: "Romantyczna melodia #1",
+                    wykonawca: "Nasze wspomnienia",
+                    muzykaUrl: "https://soundhelix.com"
+                },
+                {
+                    url: "https://unsplash.com",
+                    opis: "Poranna kawa i długie rozmowy",
+                    tytulPiosenki: "Poranny uśmiech",
+                    wykonawca: "Ulubiony utwór",
+                    muzykaUrl: "https://soundhelix.com"
+                },
+                {
+                    url: "https://unsplash.com",
+                    opis: "Spacer bez celu, byle razem",
+                    tytulPiosenki: "Pod gwiazdami",
+                    wykonawca: "Dla Ciebie",
+                    muzykaUrl: "https://soundhelix.com"
+                }
+            ],
+
+            // Wspomnienia i ważne daty
+            wspomnienia: [
+                {
+                    data: "14 Maja 2024",
+                    tytul: "Pierwsze spotkanie",
+                    opis: "Kawa, która miała trwać godzinę, a skończyła się o północy."
+                },
+                {
+                    data: "20 Sierpnia 2024",
+                    tytul: "Pierwsze wspólne wakacje",
+                    opis: "Zgubiliśmy drogę, ale znaleźliśmy najpiękniejszy widok na świecie."
+                },
+                {
+                    data: "14 Lutego 2025",
+                    tytul: "Nasze Walentynki",
+                    opis: "Kolacja przy świecach i obietnica kolejnych wspólnych lat."
+                }
+            ],
+
+            // Niespodzianka
+            dataNiespodzianki: "2026-12-06T00:00:00",
+            tytulNiespodzianki: "Pakuj walizki kochanie! ✈️",
+            trescNiespodzianki: "W najbliższy weekend zabieram Cię na romantyczny wyjazd niespodziankę. Bądź gotowa w piątek o 17:00!"
+        };
+        // =====================================================================
+
+        document.getElementById('name-1').textContent = CONFIG.imie1;
+        document.getElementById('name-2').textContent = CONFIG.imie2;
+        document.getElementById('header-subtitle').textContent = CONFIG.podtytul;
+        document.getElementById('next-meeting-place').textContent = CONFIG.opisSpotkania;
+        document.getElementById('surprise-title').textContent = CONFIG.tytulNiespodzianki;
+        document.getElementById('surprise-message').textContent = CONFIG.trescNiespodzianki;
+
+        function updateMeetingCountdown() {
+            const target = new Date(CONFIG.dataKolejnegoSpotkania).getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+
+            if (diff <= 0) return;
+
+            document.getElementById('cd-days').textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateMeetingCountdown, 1000);
+        updateMeetingCountdown();
+
+        function updateTogetherDays() {
+            const start = new Date(CONFIG.dataPoczatkuZwiazku);
+            const now = new Date();
+            const diffDays = Math.floor(Math.abs(now - start) / (1000 * 60 * 60 * 24));
+            document.getElementById('together-days').textContent = diffDays;
+        }
+        updateTogetherDays();
+
+        const galleryContainer = document.getElementById('gallery-container');
+        const audioPlayer = document.getElementById('audio-player');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+
+        if (CONFIG.zdjecia.length > 0) {
+            audioPlayer.src = CONFIG.zdjecia[0].muzykaUrl;
+            document.getElementById('track-title').textContent = CONFIG.zdjecia[0].tytulPiosenki;
+        }
+
+        CONFIG.zdjecia.forEach((foto, index) => {
+            const item = document.createElement('div');
+            item.className = 'photo-item';
+            item.innerHTML = `
+                <img src="${foto.url}" alt="${foto.opis}" loading="lazy">
+                <div class="photo-heart-anim" id="heart-${index}">♥</div>
+                <div class="photo-overlay">${foto.opis}</div>
+            `;
+
+            let clickTimer = null;
+            item.addEventListener('click', () => {
+                if (clickTimer === null) {
+                    clickTimer = setTimeout(() => {
+                        clickTimer = null;
+                        openLightbox(foto.url, foto.opis);
+                    }, 260);
+                } else {
+                    clearTimeout(clickTimer);
+                    clickTimer = null;
+                    playSongFromPhoto(foto, index);
+                }
+            });
+
+            galleryContainer.appendChild(item);
+        });
+
+        function playSongFromPhoto(foto, index) {
+            const heart = document.getElementById(`heart-${index}`);
+            heart.classList.add('show');
+            setTimeout(() => heart.classList.remove('show'), 800);
+
+            audioPlayer.src = foto.muzykaUrl;
+            document.getElementById('track-title').textContent = foto.tytulPiosenki;
+            document.getElementById('track-artist').textContent = foto.wykonawca;
+            audioPlayer.play();
+            playPauseBtn.textContent = "⏸";
+        }
+
+        playPauseBtn.addEventListener('click', () => {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                playPauseBtn.textContent = "⏸";
+            } else {
+                audioPlayer.pause();
+                playPauseBtn.textContent = "▶";
+            }
+        });
+
+        function openLightbox(url, caption) {
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox-caption').textContent = caption;
+            document.getElementById('lightbox').classList.add('active');
+        }
+        function closeLightbox(e) {
+            if (e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) {
+                document.getElementById('lightbox').classList.remove('active');
+            }
+        }
+
+        const timelineContainer = document.getElementById('timeline-container');
+        CONFIG.wspomnienia.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'timeline-item';
+            div.innerHTML = `
+                <div class="timeline-date">${item.data}</div>
+                <h3 class="timeline-title">${item.tytul}</h3>
+                <p class="timeline-text">${item.opis}</p>
+            `;
+            timelineContainer.appendChild(div);
+        });
+
+        function unlockSurprise() {
+            document.getElementById('surprise-locked-box').style.display = 'none';
+            document.getElementById('surprise-unlocked-box').style.display = 'block';
+        }
+
+        function updateSurpriseCountdown() {
+            const target = new Date(CONFIG.dataNiespodzianki).getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+
+            if (diff <= 0) {
+                unlockSurprise();
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                        document.getElementById('surprise-countdown').textContent = 
+                `${days} dni, ${hours} godz., ${minutes} min., ${seconds} sek.`;
+        }
+        setInterval(updateSurpriseCountdown, 1000);
+        updateSurpriseCountdown();
+    </script>
+</body>
+</html>
+
+
